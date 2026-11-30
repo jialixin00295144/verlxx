@@ -18,6 +18,7 @@
 #
 # LLM credentials (shared with schedule_doc_translate.yaml):
 #   secret    TRANSLATION_ASCEND       default LLM API key (Volcengine deepseek-v4-flash)
+#   secret    LLM_API_URL              default LLM API endpoint URL (Volcengine gateway)
 #   secret    LLM_API_KEY              used when api_base/model are overridden
 #   secret    DOC_QUALITY_TOKEN       gitcode.com access token for the private
 #                                      doc-quality repo (read-only scope)
@@ -153,26 +154,33 @@ jobs:
         shell: bash
         env:
           TRANSLATION_ASCEND: ${{ secrets.TRANSLATION_ASCEND }}
+          LLM_API_URL: ${{ secrets.LLM_API_URL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_API_BASE: ${{ vars.DOC_REVIEW_LLM_API_BASE }}
           LLM_MODEL: ${{ vars.DOC_REVIEW_LLM_MODEL }}
         run: |
           set -euo pipefail
-          # Default: Volcengine deepseek-v4-flash with TRANSLATION_ASCEND key.
-          # Override: when LLM_API_BASE/LLM_MODEL vars are set, use LLM_API_KEY.
+          # Default: TRANSLATION_ASCEND key + LLM_API_URL secret (Volcengine
+          # gateway, model deepseek-v4-flash).
+          # Override: when LLM_API_BASE/LLM_MODEL vars are set, use LLM_API_KEY
+          # and the override endpoint/model.
           if [ -z "${LLM_API_BASE}" ] && [ -z "${LLM_MODEL}" ]; then
             API_KEY="${TRANSLATION_ASCEND}"
-            API_URL="https://st8tp3ajl0df3n8b8l8qu.apigateway-cn-beijing.volceapi.com/v1"
+            API_URL="${LLM_API_URL}"
             MODEL="deepseek-v4-flash"
-            echo "Using default provider (Volcengine deepseek-v4-flash) with TRANSLATION_ASCEND key"
+            echo "Using default provider (TRANSLATION_ASCEND key, endpoint from LLM_API_URL secret)"
           else
             API_KEY="${LLM_API_KEY}"
-            API_URL="${LLM_API_BASE:-https://st8tp3ajl0df3n8b8l8qu.apigateway-cn-beijing.volceapi.com/v1}"
+            API_URL="${LLM_API_BASE:-${LLM_API_URL}}"
             MODEL="${LLM_MODEL:-deepseek-v4-flash}"
-            echo "Using override provider (api_base=${API_URL}, model=${MODEL}) with LLM_API_KEY"
+            echo "Using override provider (model=${MODEL}) with LLM_API_KEY"
           fi
           if [ -z "${API_KEY}" ]; then
             echo "::error::No LLM API key available. Set TRANSLATION_ASCEND (default) or LLM_API_KEY (override) in repo secrets."
+            exit 1
+          fi
+          if [ -z "${API_URL}" ]; then
+            echo "::error::No LLM API endpoint available. Set the LLM_API_URL secret (default) or the DOC_REVIEW_LLM_API_BASE variable (override)."
             exit 1
           fi
           echo "url=${API_URL}" >> "$GITHUB_OUTPUT"
