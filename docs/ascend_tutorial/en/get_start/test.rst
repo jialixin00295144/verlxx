@@ -1,1 +1,0 @@
-Ascend Quick Start Guide
