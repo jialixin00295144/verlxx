@@ -160,7 +160,41 @@ jobs:
           # The upstream is this repo (public, no token needed for fetch).
           git remote add upstream "https://github.com/${{ github.repository }}.git"
           git fetch upstream "${TARGET_BRANCH}"
-          git merge "upstream/${TARGET_BRANCH}" --no-edit -m "Sync with upstream ${{ github.repository }}@${TARGET_BRANCH}"
+
+          # Merge upstream, resolving conflicts in favor of upstream. Upstream
+          # is the source of truth for the code and the docs. A plain merge
+          # exits non-zero on conflicts and, under `set -e`, aborts the whole
+          # workflow (e.g. a file deleted in the fork but modified upstream
+          # produces a modify/delete conflict).
+          if ! git merge --no-edit -X theirs \
+               -m "Sync with upstream ${{ github.repository }}@${TARGET_BRANCH}" \
+               "upstream/${TARGET_BRANCH}"; then
+            # `-X theirs` handles content conflicts; resolve any remaining
+            # unmerged paths (e.g. modify/delete) explicitly in favor of
+            # upstream.
+            git diff --name-only --diff-filter=U -z | while IFS= read -r -d '' f; do
+              if git cat-file -e "upstream/${TARGET_BRANCH}:${f}" 2>/dev/null; then
+                git checkout "upstream/${TARGET_BRANCH}" -- "$f"
+              else
+                git rm -f -- "$f" || true
+              fi
+            done
+            if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+              git commit -m "Sync with upstream ${{ github.repository }}@${TARGET_BRANCH} (resolve conflicts in favor of upstream)"
+            else
+              echo "::error::git merge failed and could not be resolved against upstream"
+              exit 1
+            fi
+          fi
+
+          # Upstream is the source of truth for the Chinese source docs. A
+          # merge keeps files that the fork deleted but upstream did not touch
+          # since the merge base, so explicitly restore the whole zh/ tree from
+          # upstream to heal any (accidental) deletion in the fork. The .po
+          # translation memory is fork-only and is NOT restored: if it is
+          # missing, translate_md.py performs a full retranslation and en/ docs
+          # are regenerated from the restored zh/ sources.
+          git checkout "upstream/${TARGET_BRANCH}" -- docs/ascend_tutorial/zh/ || true
 
           # Restore fork-only translation tooling that may have been
           # deleted by the merge. The old workflow's git rm in Step 8
@@ -191,8 +225,8 @@ jobs:
           # HEAD commit's hash when the merge is a no-op ("Already up to
           # date"), causing a non-fast-forward push rejection.
           if ! git diff --cached --quiet; then
-            git commit -m "chore: restore fork-only translation tooling"
-            echo "Restored fork-only tooling committed"
+            git commit -m "chore: sync upstream source docs and restore fork-only translation tooling"
+            echo "Sync/heal changes committed"
           fi
 
           # Push the synced main back to the fork so the .po translation
