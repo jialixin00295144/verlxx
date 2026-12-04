@@ -293,8 +293,11 @@ jobs:
               --first-time \
               --output-json /tmp/translation_results.json
           else
+            # Re-render EVERY doc from the .po cache (no API for cached
+            # blocks) so the PR always carries the complete en/ delta vs
+            # upstream — unmerged translations never drop out of the PR.
             python .github/workflows/scripts/translate_md.py \
-              --all \
+              --first-time \
               --output-json /tmp/translation_results.json
           fi
 
