@@ -115,7 +115,7 @@ SKILL_DOC_PATH = Path(".agent/skills/translate-ascend/skill.md")
 # Markdown code-fence / pipe-table fixes), so the next incremental run
 # reprocesses every document. The value is stamped into each .po cache as
 # X-Engine-Version and compared on incremental runs.
-ENGINE_VERSION = "3"
+ENGINE_VERSION = "4"
 
 _skill_doc_cache: Optional[str] = None
 
@@ -688,14 +688,14 @@ def _restore_code_fences(msgid: str, msgstr: str) -> str:
         i += 1
     leading = lines[:i]
     body = lines[i:]
-    if body and body[0].strip().startswith("```"):
+    while body and body[0].strip().startswith("```"):
         body = body[1:]
     j = len(body)
     while j > 0 and body[j - 1].strip() == "":
         j -= 1
     trailing = body[j:]
     body = body[:j]
-    if body and body[-1].strip().startswith("```"):
+    while body and body[-1].strip().startswith("```"):
         body = body[:-1]
     return "\n".join(leading + [open_fence] + body + [close_fence] + trailing)
 
