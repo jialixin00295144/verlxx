@@ -115,7 +115,7 @@ SKILL_DOC_PATH = Path(".agent/skills/translate-ascend/skill.md")
 # Markdown code-fence / pipe-table fixes), so the next incremental run
 # reprocesses every document. The value is stamped into each .po cache as
 # X-Engine-Version and compared on incremental runs.
-ENGINE_VERSION = "4"
+ENGINE_VERSION = "5"
 
 _skill_doc_cache: Optional[str] = None
 
@@ -883,6 +883,11 @@ def split_source_into_blocks(content: str) -> list[tuple]:
         if in_fence and is_fence_delim:
             in_fence = False
             buffer.append(line + line_ending)
+            # A fenced block ends at its closing fence even when text follows
+            # on the next line without a blank line. End the piece here so the
+            # code block is not translated together with the following text and
+            # _restore_code_fences never appends a stray closing fence after it.
+            emit_block()
             idx += 1
             continue
         if not in_fence and stripped == "":
