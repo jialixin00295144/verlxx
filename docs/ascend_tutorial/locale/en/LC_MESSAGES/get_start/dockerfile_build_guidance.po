@@ -5,14 +5,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: verl-docs\n"
 
-"POT-Creation-Date: 2026-12-04 10:38+0800\n"
-"PO-Revision-Date: 2026-12-04 10:38+0800\n"
-
 "X-Source-Commit: c29a1dbe013bad0cefc1639ebce9b049ab2a5db4\n"
 
 "X-Skill-Version: 1.0.0\n"
 
-"X-Engine-Version: 1\n"
+"X-Engine-Version: 2\n"
 
 "Last-Translator: Auto Translation (LLM)\n"
 "Language-Team: English\n"
@@ -172,6 +169,26 @@ msgstr ""
 ""
 
 msgid ""
+"TBL\n"
+"组件"
+msgstr "Components"
+
+msgid ""
+"TBL\n"
+"A2/A3版本"
+msgstr "A2/A3 version"
+
+msgid ""
+"TBL\n"
+"Ascend 950PR&950DT系列产品"
+msgstr "Ascend 950PR&950DT products"
+
+msgid ""
+"TBL\n"
+"基础镜像"
+msgstr "Base image"
+
+msgid ""
 "A2/A3 SGLang 镜像使用 CANN ``8.5.0``、Python ``3.11``、torch ``2.8.0``、\n"
 "torch_npu ``2.8.0.post2``、SGLang ``v0.5.10`` 和 sgl-kernel-npu ``2026.02.01``。\n"
 "该 SGLang 镜像的训练组件沿用原 Dockerfile，未参与本次升级；transformers 使用 ``5.10.4``。\n"
@@ -199,6 +216,26 @@ msgstr ""
 ""
 
 msgid ""
+"TBL\n"
+"设备类型"
+msgstr "Device type"
+
+msgid ""
+"TBL\n"
+"CANN基础镜像版本"
+msgstr "CANN base image version"
+
+msgid ""
+"TBL\n"
+"推理后端"
+msgstr "Inference backend"
+
+msgid ""
+"TBL\n"
+"参考文件"
+msgstr "Reference files"
+
+msgid ""
 "**verl release版本镜像**\n"
 ""
 msgstr ""
@@ -206,11 +243,21 @@ msgstr ""
 ""
 
 msgid ""
+"TBL\n"
+"verl版本"
+msgstr "verl version"
+
+msgid ""
 "**模型定制镜像**\n"
 ""
 msgstr ""
 "**Customized Model Image**\n"
 ""
+
+msgid ""
+"TBL\n"
+"模型"
+msgstr "model"
 
 msgid ""
 "**说明：**\n"
@@ -326,53 +373,3 @@ msgstr ""
 "--------------------\n"
 "The Ascend-related Dockerfiles and images provided in verl are reference samples. You can use them for trial purposes. If you need to use them in a production environment, contact official channels. Thank you.\n"
 ""
-
-msgid ""
-"TBL\n"
-"组件"
-msgstr "Components"
-
-msgid ""
-"TBL\n"
-"A2/A3版本"
-msgstr "A2/A3 version"
-
-msgid ""
-"TBL\n"
-"Ascend 950PR&950DT系列产品"
-msgstr "Ascend 950PR&950DT products"
-
-msgid ""
-"TBL\n"
-"基础镜像"
-msgstr "Base image"
-
-msgid ""
-"TBL\n"
-"设备类型"
-msgstr "Device type"
-
-msgid ""
-"TBL\n"
-"CANN基础镜像版本"
-msgstr "CANN base image version"
-
-msgid ""
-"TBL\n"
-"推理后端"
-msgstr "Inference backend"
-
-msgid ""
-"TBL\n"
-"参考文件"
-msgstr "Reference files"
-
-msgid ""
-"TBL\n"
-"verl版本"
-msgstr "verl version"
-
-msgid ""
-"TBL\n"
-"模型"
-msgstr "model"

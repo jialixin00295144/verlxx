@@ -9,7 +9,7 @@ msgstr ""
 
 "X-Skill-Version: 1.0.0\n"
 
-"X-Engine-Version: 1\n"
+"X-Engine-Version: 2\n"
 
 "Last-Translator: Auto Translation (LLM)\n"
 "Language-Team: English\n"
