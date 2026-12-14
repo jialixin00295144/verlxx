@@ -6,27 +6,27 @@ Last updated: 07/03/2026.
 Introduction
 ----------------------------------
 
-For the ReTool paper, refer to [ReTool](https://arxiv.org/pdf/2504.11536).
-This approach integrates a code interpreter tool and deploys policies through multi-turn real-time code execution. It teaches the model to learn when and how to call the tool based on result feedback.
+ReTool paper reference ([ReTool](https://arxiv.org/pdf/2504.11536))
+It integrates a code interpreter tool, deploys the policy through multi-turn real-time code execution, and teaches the model when and how to call the tool based on result feedback.
 
 1. Environment setup
 2. Model training
 
-The use case model scripts and their required hardware conditions are as follows:
+The example model scripts and their hardware requirements are as follows:
 
 .. list-table::
    :header-rows: 1
 
    * - Model
-     - NPU Model
-     - Number of Nodes
-     - Training and Inference Backend
+     - NPU model
+     - Number of nodes
+     - Training and inference backend
    * - ``Qwen2.5-7B``
      - Atlas 900 A2
      - 1
      - ``vLLM + FSDP``
 
-Environment Setup
+Building the Environment
 -----------------------------------
 1. Build from a custom Conda environment
 
@@ -47,20 +47,20 @@ Environment Setup
      - ``==3.2.1``
    * - verl
      - ``main``
-   * - vllm
+   * - vLLM
      - ``v0.18.0``
    * - vllm-ascend
      - ``v0.18.0``
    * - transformers
      - ``5.3.0``
 
-Model training and evaluation
+Model Training and Evaluation
 -----------------------------------
-1. Model data preparation
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+1. Model Data Preparation
+^^^^^^^^^^^
 `Qwen2.5-7B`
 ^^^^^^^^^^^^
-**Download model weights**
+**Download Model Weights**
 
 .. code-block:: bash
 
@@ -90,7 +90,7 @@ Model training and evaluation
 
 .. code-block:: bash
 
-  bash recipe/retool/run_qwen2_7b_sft_npu.sh # Adapt the paths in the script
+  bash recipe/retool/run_qwen2_7b_sft_npu.sh # Adapt the paths in the script as needed
 
 **Merge pre-trained weights to generate a checkpoint**
 
@@ -100,10 +100,10 @@ Model training and evaluation
       --local_dir /PATH/TO/checkpoint/multiturn-sft-qwen-2.5-7b-instruct/global_step_372 \
       --target_dir /PATH/TO/checkpoint/multiturn-sft-qwen-2.5-7b-instruct/global_step_372/huggingface
 
-2. Preparing the code sandbox
+2. Code sandbox preparation
 
-Open-source sandbox code and deployment reference
-https://github.com/bytedance/SandboxFusion
+For the open-source sandbox code and deployment, refer to:
+`SandboxFusion open-source sandbox code <https://github.com/bytedance/SandboxFusion>`_
 
 **Sandbox code download**
 
@@ -129,8 +129,8 @@ https://github.com/bytedance/SandboxFusion
 
 3. Training
 
-The example configuration file is as follows. Create a run_qwen2.5_7b_dapo_npu.sh in the recipe/retool directory.
-Modify the following parameters in the model training script based on your actual path configuration.
+An example configuration file is as follows. Create a `run_qwen2.5_7b_dapo_npu.sh` file in the `recipe/retool` directory.
+Modify the following parameters in the model training script based on your actual path configuration:
 
 .. code-block:: bash 
 
@@ -277,5 +277,4 @@ Modify the following parameters in the model training script based on your actua
     actor_rollout_ref.ref.use_torch_compile=False \
     actor_rollout_ref.actor.entropy_checkpointing=True \
     actor_rollout_ref.ref.entropy_checkpointing=True \
-    actor_rollout_ref.ref.use_torch_compile=False \
     trainer.total_epochs=1 $@ > $LOG_FILE 2>&1 &

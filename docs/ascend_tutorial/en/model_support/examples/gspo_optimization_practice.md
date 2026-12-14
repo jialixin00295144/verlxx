@@ -2,41 +2,41 @@
 
 Last updated: 07/03/2026.
 
-To ensure a good experience, switch the verl repository to the main branch with commit ID 9d05508f5e3bd8ecb70cf94ab10dc087b57a716d. Note: The main branch may cause patch issues due to iterative refactoring. If you need a stable version, switch to `release/v0.8.0`.
+To ensure a good experience, switch the verl repository to the main branch with commit ID 9d05508f5e3bd8ecb70cf94ab10dc087b57a716d. Note: The main branch may encounter patch issues due to iterative refactoring. For a stable version, switch to `release/v0.8.0`.
 
 The training script for this practice is [run_qwen3_32b_fsdp.sh](../../../../../examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh) (`examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh`).
 
-## Operator Adaptation
+## Algorithm Adaptation
 
-By elevating the optimization granularity from **token-level** to **sequence-level**, GSPO avoids the **sharp variance increase** that GRPO encounters, which causes training instability. This increases training stability and also improves the convergence speed to a certain extent.
+By elevating the optimization granularity from the **token level** to the **sequence level**, GSPO avoids the **sharp variance increase** that GRPO encounters, which causes training instability. This approach increases training stability and also improves the convergence speed of the algorithm to a certain extent.
 
-To successfully use the GSPO algorithm in the verl repository, perform the following required configurations
+To successfully invoke the GSPO algorithm in the verl repository, complete the following required configurations:
 
 ```bash
 # Core algorithm configuration  
-algorithm.adv_estimator=grpo \                    # Use the GRPO advantage estimator  
-algorithm.use_kl_in_reward=False \                # Do not add KL penalty to the reward  
+algorithm.adv_estimator=grpo \                    # Use GRPO advantage estimator  
+algorithm.use_kl_in_reward=False \                # Do not add KL penalty to reward  
 # GSPO policy loss mode  
 actor_rollout_ref.actor.policy_loss.loss_mode=gspo \ # Enable GSPO policy loss
 # Minimal clipping range (GSPO feature)  
-actor_rollout_ref.actor.clip_ratio_low=0.0003 \   # Lower clipping bound, recommended value in the paper  
-actor_rollout_ref.actor.clip_ratio_high=0.0004 \  # Upper clipping bound, recommended value in the paper  
+actor_rollout_ref.actor.clip_ratio_low=0.0003 \   # Clipping lower bound, recommended value in the paper  
+actor_rollout_ref.actor.clip_ratio_high=0.0004 \  # Clipping upper bound, recommended value in the paper  
 # KL configuration (GSPO does not use KL loss)  
 actor_rollout_ref.actor.use_kl_loss=False \       # Disable KL loss  
-actor_rollout_ref.actor.kl_loss_coef=0.0 \        # Set the KL loss coefficient to 0  
+actor_rollout_ref.actor.kl_loss_coef=0.0 \        # Set KL loss coefficient to 0  
 # Sequence-level loss aggregation mode (GSPO core)  
-actor_rollout_ref.actor.loss_agg_mode=seq-mean-token-mean \ # Sequence-level average, recommended by the GSPO paper  
+actor_rollout_ref.actor.loss_agg_mode=seq-mean-token-mean \ # Sequence-level averaging, recommended by the GSPO paper  
 # Batch configuration  
-actor_rollout_ref.rollout.n=16 \                  # Generate 16 responses for each prompt (group sampling)
+actor_rollout_ref.rollout.n=16 \                  # Generate 16 responses per prompt (group sampling)
 ```
 
-Generally, select `verl.trainer.main_ppo` as the entry function. For a complete runnable sample, see [run_qwen3_32b_fsdp.sh](../../../../../examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh).
+Generally, the entry function is `verl.trainer.main_ppo`. For a complete runnable sample, see [run_qwen3_32b_fsdp.sh](../../../../../examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh).
 
-## Base Environment
+## Basic Environment
 
-Currently, Atlas 800T A3 and Atlas 900 A3 SuperPoD are supported. You need 4 Atlas 800T A3 servers to complete this best practice.
+Currently, Atlas A3 training products are supported. You need four Atlas A3 training products to complete this best practice.
 
-### Install the basic environment
+### Installing the base environment
 
 | software      | version                                                    |
 | ------------- | ---------------------------------------------------------- |
@@ -60,7 +60,7 @@ git submodule update --init --recursive recipe
 
 ### Obtaining Weights
 
-Download the corresponding model weights from the Hugging Face library: [Qwen/Qwen3-32B · Hugging Face](https://huggingface.co/Qwen/Qwen3-32B)
+Download the corresponding model weights from the Hugging Face repository: [Qwen/Qwen3-32B · Hugging Face](https://huggingface.co/Qwen/Qwen3-32B)
 
 ### Dataset Preparation
 
@@ -72,19 +72,19 @@ git clone https://huggingface.co/datasets/BytedTsinghua-SIA/DAPO-Math-17k
 git clone https://huggingface.co/datasets/Maxwell-Jia/AIME_2024
 ```
 
-### Installing jemalloc
+### jemalloc Installation
 
 To ensure that Ray processes properly reclaim memory, install and enable the jemalloc library for memory management.
 
 #### Ubuntu operating system
 
-Install jemalloc using the operating system source (Note: requires Ubuntu version >= 20.04):
+Install jemalloc from the operating system package source (note: requires Ubuntu version >= 20.04):
 
 ```shell
 sudo apt install libjemalloc2
 ```
 
-Before starting the task, execute the following command to import jemalloc using environment variables. First, confirm that the file exists by running **find /usr -name libjemalloc.so.2**:
+Before starting the task, execute the following command to import jemalloc through an environment variable. First, confirm whether the file exists by running **find /usr -name libjemalloc.so.2**:
 
 ```shell
 # arm64 architecture
@@ -93,7 +93,7 @@ export LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libjemalloc.so.2
 export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so.2
 ```
 
-#### OpenEuler Operating System
+#### OpenEuler operating system
 
 Run the following command to install jemalloc from the operating system repository.
 
@@ -101,7 +101,7 @@ Run the following command to install jemalloc from the operating system reposito
 yum install jemalloc
 ```
 
-If the preceding method does not work, you can install jemalloc by compiling from the source code. Go to the jemalloc official website to download the latest stable version. The official website address is: https://github.com/jemalloc/jemalloc/releases/
+If you cannot install it properly using the preceding method, you can compile and install it from the source code. Go to the official jemalloc website to download the latest stable version. The official website is https://github.com/jemalloc/jemalloc/releases/.
 
 ```shell
 tar -xvf jemalloc-{version}.tar.bz2
@@ -111,16 +111,16 @@ make
 make install
 ```
 
-Before starting the task, run the following command to import jemalloc through environment variables:
+Before starting the task, run the following command to import jemalloc using environment variables:
 
 ```shell
-#Set the environment variable based on the actual installation path. For example, if the installation path is /usr/local/lib/libjemalloc.so.2, you can set the environment variable using the following command. (Run find /usr -name libjemalloc.so.2 to check whether the file exists.)
+# Set the environment variable based on the actual installation path. For example, if the installation path is /usr/local/lib/libjemalloc.so.2, you can set the environment variable using the following command (run find /usr -name libjemalloc.so.2 to check whether the file exists)
 export LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libjemalloc.so.2
 ```
 
-### Multi-node task launch
+### Launching Multi-Node Tasks
 
-To launch the multi-node task provided in this practice, use the following script.
+For the multi-node task provided in this practice, you can use the following script to launch it
 
 ```bash
 pkill -9 python
@@ -141,7 +141,7 @@ export VLLM_ASCEND_ENABLE_PREFETCH_MLP=1
 export VLLM_ASCEND_ENABLE_DENSE_OPTIMIZE=1
 export LD_PRELOAD=/usr/local/lib/libjemalloc.so.2
 
-# Change to the path of the use case you need to run
+# Modify to the path of the test case to run
 DEFAULT_SH="./run_*.sh"
 echo "Use $DEFAULT_SH"
 
@@ -150,9 +150,9 @@ mkdir logs
 
 NNODES=4
 NPUS_PER_NODE=16
-# Change to the IP address of the master node
+# Modify to the IP address of the master node
 MASTER_ADDR="IP FOR MASTER NODE"
-# Change to the communication network interface of the current node
+# Modify to the communication network interface of the current node
 SOCKET_IFNAME="Your SOCKET IFNAME"
 export HCCL_SOCKET_IFNAME="SOCKET IFNAME FOR CURRENT NODE"
 export GLOO_SOCKET_IFNAME="SOCKET IFNAME FOR CURRENT NODE"
@@ -200,13 +200,13 @@ fi
 sleep 600
 ```
 
-DEFAULT_SH: Set it to the path of the configuration sh file used for training. In this case, set it to [run_qwen3_32b_fsdp.sh](../../../../../examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh) (that is, `examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh`).
+DEFAULT_SH: Change to the path of the configuration sh file used for training. In this example, change it to [run_qwen3_32b_fsdp.sh](../../../../../examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh) (that is, `examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh`).
 
-NNODES and NPUS_PER_NODE: Modify these to use the number of nodes and the number of NPUs per node. In this case, they are 4 and 16, respectively.
+NNODES and NPUS_PER_NODE: Modify them to use the number of nodes and the number of NPUs per node. In this case, they are 4 and 16, respectively.
 
-MASTER_ADDR: Change it to the IP address of the master node. That is, the MASTER_ADDR on all nodes must be the same.
+MASTER_ADDR: Change it to the IP address of the corresponding master node. That is, the MASTER_ADDR of all nodes should be the same.
 
-SOCKET_IFNAME, HCCL_SOCKET_IFNAME, GLOO_SOCKET_IFNAME: Change to the corresponding communication network interface. You can obtain the communication network interface using the following command:
+SOCKET_IFNAME, HCCL_SOCKET_IFNAME, GLOO_SOCKET_IFNAME: Change to the corresponding communication network interface card. You can obtain the communication network interface card using the following command:
 
 ```bash
 ifconfig |grep "$(hostname -I |awk '{print $1}'|awk -F '.' '{print $0}')" -B 1|awk -F ':' '{print$1}' | head -1 | tail -1
@@ -214,7 +214,7 @@ ifconfig |grep "$(hostname -I |awk '{print $1}'|awk -F '.' '{print $0}')" -B 1|a
 
 ## Performance Tuning
 
-The optimization starts from four aspects: training, inference, scheduling, and others.
+Optimization starts from four aspects: training, inference, scheduling, and others.
 
 ### Training
 
@@ -225,100 +225,100 @@ actor_ppo_max_token_len=$(((max_prompt_length + max_response_length) / sp_size))
 infer_ppo_max_token_len=$(((max_prompt_length + max_response_length) / sp_size))
 ```
 
-**This optimization point mainly adjusts the two parameters above. However, note that setting these two parameters too large causes OOM.**
+**This optimization mainly adjusts the two preceding parameters. However, note that setting these parameters too high causes an OOM error.**
 
-**Mainly adjust** `actor_ppo_max_token_len`. Increasing it reduces the training time. Adjusting `infer_ppo_max_token_len` does not provide obvious benefits, so you can leave it unchanged.
+**Main adjustment** `actor_ppo_max_token_len`. Increasing it reduces training time. Adjusting `infer_ppo_max_token_len` has no obvious benefit, so it can be left unchanged.
 
 **The functions of these two parameters are as follows:**
 
-**These two parameters control the maximum number of tokens that each GPU processes in dynamic batch size mode.**
+**These two parameters control the maximum number of tokens that each GPU processes in dynamic batch processing (dynamic batch size) mode.**
 
-- **`actor_ppo_max_token_len`**: The maximum number of tokens each GPU can process during the PPO update (forward and backward propagation) for the Actor model.
-- **`infer_ppo_max_token_len`**: The maximum number of tokens each GPU can process when calculating log probabilities during the inference phase (Reference policy and Rollout).
+- **`actor_ppo_max_token_len`**: The maximum number of tokens each GPU can process during Actor model PPO updates (forward + backward propagation)
+- **`infer_ppo_max_token_len`**: The maximum number of tokens each GPU can process when computing log probabilities during the inference phase (Reference policy and Rollout)
 
 ### Inference
 
 #### ACLgraph+FULL_DECODE_ONLY
 
-Optimizations in inference operator dispatch yield an average performance gain of around `15%~20%`.
+Optimizing inference operator dispatch yields an average performance gain of approximately `15%~20%`.
 
-First, look at enabling **ACLgraph** separately, as follows:
+First, look at enabling **ACLgraph** alone, as follows:
 
 ```bash
-# Enable ACLgraph+FULL_DECODE_ONLY (Note: When you set this parameter to False, you must set TASK_QUEUE_ENABLE to 1; otherwise, an error occurs)
+# Enable ACLgraph+FULL_DECODE_ONLY (Note: If you set this parameter to False, you must set TASK_QUEUE_ENABLE to 1; otherwise, an error occurs)
 actor_rollout_ref.rollout.enforce_eager=False \
 actor_rollout_ref.rollout.engine_kwargs.vllm.compilation_config.cudagraph_capture_sizes='[8,16,32,64,128]' \
 actor_rollout_ref.rollout.engine_kwargs.vllm.compilation_config.cudagraph_mode='FULL_DECODE_ONLY'
 ```
 
-After `FULL_DECODE_ONLY` is successfully enabled, the following output appears:
+After you successfully enable `FULL_DECODE_ONLY`, the following output appears:
 
 ![FULL_DECODE_ONLY result](https://github.com/wucong25/verl-data/blob/main/ascend_acl_graph.png)
 
 **`cudagraph_capture_sizes` Parameter Configuration Guide**
 
-The value set in `cudagraph_capture_sizes` corresponds to the batch size. This batch size is not the batch size corresponding to the DP domain in the configuration. Instead, it is the batch size relative to vllm, and the unit is **token**.
+The value set by cudagraph_capture_sizes corresponds to the batch size. This batch size is not the batch size corresponding to the DP domain in the configuration. This is the batch size relative to vllm, and the unit is **token**.
 
-For reference, the default generated algorithm is as follows.
+The default generated algorithm is as follows for your reference.
 
 ![cudagraph_capture_sizes](https://github.com/wucong25/verl-data/blob/main/ascend_set_cudagraph_sizes.png)
 
-##### Switching the Inference Backend
+##### Inference backend switching
 
 Usage: `export VLLM_ATTENTION_BACKEND=XFORMERS`
 
 ![VLLM_ATTENTION_BACKEND](https://github.com/wucong25/verl-data/blob/main/ascend_vllm_attn_backend.png)
 
-Note: Some backends are not supported in older versions of vllm-ascend.
+Note: Some backends are not supported in older vllm-ascend versions.
 
 ##### Enable vllm v1 version
 
 Usage: `export VLLM_USE_V1=1`
 
-You can keep it enabled permanently, as it generally yields positive benefits.
+You can keep it enabled permanently; it generally provides positive gains.
 
 ### Scheduling
 
 #### AIV
 
-To enable it, set `export HCCL_OP_EXPANSION_MODE="AIV"`.
+To enable: set `export HCCL_OP_EXPANSION_MODE="AIV"`
 
-The HCCL_OP_EXPANSION_MODE environment variable configures the orchestration expansion location for communication algorithms and supports the following values:
+The HCCL_OP_EXPANSION_MODE environment variable configures the orchestration expansion location for communication algorithms. It supports the following values:
 
 - AI_CPU: Indicates that the communication algorithm is orchestrated and expanded in the AI CPU compute unit on the Device side.
 - AIV: Indicates that the communication algorithm is orchestrated and expanded in the Vector Core compute unit on the Device side.
 - HOST: Indicates that the communication algorithm is orchestrated and expanded on the Host-side CPU. The Device side automatically selects the corresponding scheduler based on the hardware model.
 - HOST_TS: Indicates that the communication algorithm is orchestrated and expanded on the Host-side CPU. The Host dispatches tasks to the Task Scheduler on the Device, and the Task Scheduler on the Device schedules and executes the tasks.
 
-The following describes two expansion mechanisms.
+This section introduces two expansion mechanisms.
 
-##### Host deployment
+##### HOST Expansion
 
 <img src="https://github.com/wucong25/verl-data/blob/main/ascend_task_queue1.png" alt="image-20260113194257095" style="zoom:50%;" />
 
-- The software stack runs on the host CPU, and the communication algorithm expands into individual tasks.
-- Each task calls the runtime interface and is dispatched to the rtsqueue on the device.
-- STARS sequentially fetches tasks from the rtsqueue.
-- STARS calls the SDMA and RDMA engines respectively based on the task type.
-  **Single operator bottleneck**: The hostbound submission for each task takes 2 to 5 microseconds. A communication operator contains hundreds of tasks. In a single-operator scenario, tasks are not cached on the device. Instead, each task is executed immediately after it is submitted.
+- The software stack runs on the host CPU, and the communication algorithm expands into individual tasks
+- Each task calls the runtime interface and is dispatched to the rtsqueue on the device
+- STARS sequentially fetches tasks from the rtsqueue
+- Based on the task type, the SDMA and RDMA engines are invoked respectively.
+  **Single operator bottleneck**: Each hostbound task submission takes 2 to 5 μs. A communication operator has hundreds of tasks. In the single-operator scenario, tasks are not cached on the device; one task is dispatched and executed at a time.
 
-##### AICPU Mechanism Details
+##### AICPU mechanism expansion
 
 <img src="https://github.com/wucong25/verl-data/blob/main/ascend_task_queue3.png" alt="image-20260113194333218" style="zoom:50%;" />
 
-- The host side does not issue tasks one by one. It treats communication operators as individual kernels and places them on the communication operator kernel queue.
-- STARS schedules the kernels on the kernel queue stream and sends the kernels to the AiCPU for execution.
-- The AICPU calls the function (kernel) and uses a thread to execute the kernel function. Inside the function, it expands the communication tasks, places the tasks on the rtsqueue, and STARS calls them.
-- This reduces the interaction between the host and the AICPU from hundreds of times to a single time.
-- The AICPU submits the tasks and performs partial merging of the submissions.
+- The host side does not issue tasks one by one. Instead, it treats communication operators as individual kernels and places them on the communication operator kernel queue.
+- STARS schedules the kernels on the kernel queue stream and dispatches the kernels to the AiCPU for execution.
+- The AICPU calls the function (kernel) and uses a thread to execute the kernel function. Inside the function, it expands the communication tasks and places the tasks on the rtsqueue for STARS to invoke.
+- This reduces the interactions between the host and the AICPU from hundreds of times to once.
+- The task submission occurs on the AICPU, with partial merging of the submissions performed.
 
 #### TASK_QUEUE_ENABLE
 
 **Usage:** `export TASK_QUEUE_ENABLE=2`
 
-TASK_QUEUE_ENABLE, dispatch optimization, set to 1 in graph mode (that is, when graph mode is enabled, this must be set to 1), and set to 2 in non-graph mode
+TASK_QUEUE_ENABLE, dispatch optimization, set to 1 in graph mode (that is, set this to 1 when graph mode is enabled), set to 2 in non-graph mode
 
-Schematic diagram:
+Diagram:
 
 ![ascend task queue](https://github.com/wucong25/verl-data/blob/main/ascend_task_queue2.png)
 
@@ -326,23 +326,23 @@ Schematic diagram:
 
 **Usage:** `export CPU_AFFINITY_CONF=1`
 
-For detailed configuration principles, refer to https://www.hiascend.com/document/detail/zh/Pytorch/latest/apiref/ENV/docs/zh/environment_variable_reference/CPU_AFFINITY_CONF.md
+For detailed configuration principles, see https://www.hiascend.com/document/detail/zh/Pytorch/latest/apiref/ENV/docs/zh/environment_variable_reference/CPU_AFFINITY_CONF.md
 
 ### Other
 
-The following content summarizes the tuning configurations for several global environment variables. These parameters often bring positive gains in both the training and inference phases. Currently, no sufficiently fine-grained ablation experiments exist to strictly distinguish their respective contribution proportions to training or inference. Therefore, this section consolidates them for subsequent continuous monitoring and further breakdown analysis.
+The following content summarizes the tuning configurations for several global environment variables. These parameters often deliver positive gains in both the training and inference phases. Currently, there is a lack of sufficiently fine-grained ablation experiments to strictly distinguish their respective contribution proportions to training or inference. Therefore, they are consolidated here for continuous monitoring and further breakdown analysis.
 
 #### Enable jemalloc
 
 Usage (note that you must install the jemalloc library first): `export LD_PRELOAD=/usr/local/lib/libjemalloc.so.2`
 
-**Installation and usage guide:**[MindSpeed-RL/docs/install_guide.md · Ascend/MindSpeed-RL - AtomGit | GitCode](https://gitcode.com/Ascend/MindSpeed-RL/blob/master/docs/install_guide.md#高性能内存库-jemalloc-安装)
+**Installation and usage guide:**[MindSpeed-RL/docs/install_guide.md · Ascend/MindSpeed-RL - AtomGit | GitCode](https://gitcode.com/Ascend/MindSpeed-RL/blob/master/docs/zh/install_guide.md#高性能内存库-jemalloc-安装)
 
 #### Multi-stream multiplexing
 
-Memory optimizations are available.
+Memory is optimized.
 
-To enable this feature: `export MULTI_STREAM_MEMORY_REUSE=1`
+Enabling method: `export MULTI_STREAM_MEMORY_REUSE=1`
 
 Principle introduction: https://www.hiascend.com/document/detail/zh/Pytorch/latest/devguide/fwfeatures/docs/zh/framework_feature_guide_pytorch/multistream_memory_reuse.md
 
@@ -350,7 +350,7 @@ Principle introduction: https://www.hiascend.com/document/detail/zh/Pytorch/late
 
 Usage: `export VLLM_ASCEND_ENABLE_FLASHCOMM=1`
 
-Enable the FLASHCOMM high-speed communication optimization technology specific to the Ascend NPU.
+Enable the FLASHCOMM high-speed communication optimization technology unique to the Ascend NPU.
 
 Address: https://vllm-ascend.readthedocs.io/zh-cn/latest/user_guide/release_notes.html
 
@@ -358,7 +358,7 @@ Address: https://vllm-ascend.readthedocs.io/zh-cn/latest/user_guide/release_note
 
 Usage: `export VLLM_ASCEND_ENABLE_DENSE_OPTIMIZE=1`
 
-Enable the Ascend NPU dense computation optimization for large model inference.
+Enable Ascend NPU dense computation optimization for large model inference
 
 Address: https://vllm-ascend.readthedocs.io/zh-cn/latest/user_guide/release_notes.html
 
@@ -366,48 +366,48 @@ Address: https://vllm-ascend.readthedocs.io/zh-cn/latest/user_guide/release_note
 
 Usage: `export VLLM_ASCEND_ENABLE_PREFETCH_MLP=1`
 
-Enable the weight prefetch mechanism for MLP layers
+Enable the weight prefetching mechanism for MLP layers
 
 <img src="https://github.com/wucong25/verl-data/blob/main/ascend_prefetch.png" alt="image-20251124173132677" style="zoom:50%;" />
 
-### verl framework parameter settings
+### verl Framework Parameter Settings
 
-The following are memory-related configuration switches (note that the optimizations here cause varying degrees of throughput degradation).
+The following are memory-related configuration switches. Note that these optimizations may cause some degree of throughput degradation.
 
 ```bash
 # Gradient Checkpointing
-# Effect: Saves device memory by recomputing activations, trading computation for memory. It does not save intermediate activations during forward propagation and recomputes them during backward propagation. This significantly reduces device memory usage and allows for a larger batch size.
+# Function: Saves device memory by recomputing activations, trading computation for memory. It does not save intermediate activations during forward propagation and recomputes them during backward propagation. This significantly reduces memory usage and allows for a larger batch size.
 actor_rollout_ref.model.enable_gradient_checkpointing=True \
 
 # Parameter Offload
-# Effect: Offloads model parameters to CPU memory and loads them back to the GPU during training.
+# Function: Offloads model parameters to CPU memory and loads them back to the GPU during training.
 actor_rollout_ref.actor.fsdp_config.param_offload=True \
 actor_rollout_ref.ref.fsdp_config.param_offload=True \
 
 # Optimizer Offload
-# Effect: Offloads optimizer states (such as Adam momentum) to the CPU. Optimizer states usually occupy a large amount of device memory (for Adam, each parameter requires an additional 8 bytes). Offloading can save device memory.
+# Function: Offloads optimizer states (such as Adam momentum) to the CPU. Optimizer states typically consume a large amount of device memory (for Adam, 8 extra bytes per parameter). Offloading them saves device memory.
 actor_rollout_ref.actor.fsdp_config.optimizer_offload=True \
 
 # Free Cache Engine
-# Effect: Releases the KV cache and weights of the inference engine during the training phase. This is the core optimization of 3D-HybridEngine, allowing inference and training to alternate on the same GPU, significantly reducing device memory requirements.
+# Function: Releases the KV cache and weights of the inference engine during the training phase. This is the core optimization of 3D-HybridEngine, allowing inference and training to alternate on the same GPU and significantly reducing memory requirements.
 actor_rollout_ref.rollout.free_cache_engine=True \
 
 #  Entropy Computation Optimization
-# entropy_checkpointing: Enables recomputation for entropy calculation during training to reduce the device memory peak.
-# entropy_from_logits_with_chunking: Processes the logits tensor in chunks (such as 2048 tokens per group) to avoid loading the entire [bsz*seq_len, vocab] tensor at once.
+# entropy_checkpointing: Enables recomputation for entropy calculation during training to reduce the memory peak.
+# entropy_from_logits_with_chunking: Processes the logits tensor in chunks (such as groups of 2048 tokens) to avoid loading the entire [bsz*seq_len, vocab] tensor at once.
 actor_rollout_ref.actor.entropy_checkpointing=True \
 actor_rollout_ref.ref.entropy_checkpointing=True \
 actor_rollout_ref.actor.entropy_from_logits_with_chunking=True \
 actor_rollout_ref.ref.entropy_from_logits_with_chunking=True \
 
-# Inference Engine Device Memory Configuration
-# gpu_memory_utilization: Controls the proportion of GPU device memory used by vLLM (0.90 = 90%).
-# enforce_eager=False: Enables CUDA graphs to accelerate inference, but this occupies additional device memory.
+# Inference Engine Memory Configuration
+# gpu_memory_utilization: Controls the proportion of GPU memory used by vLLM (0.90 = 90%).
+# enforce_eager=False: Enables CUDA graphs to accelerate inference, but this consumes extra memory.
 actor_rollout_ref.rollout.gpu_memory_utilization=0.90 \
 actor_rollout_ref.rollout.enforce_eager=False \
 ```
 
-## NPU tuning reference articles
+## NPU Tuning Reference Articles
 
 For environment variables: [Environment Variable List - TorchNPU - Ascend Community](https://www.hiascend.com/document/detail/zh/Pytorch/latest/apiref/ENV/docs/zh/environment_variable_reference/env_variable_list.md)
 
