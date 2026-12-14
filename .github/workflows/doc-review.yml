@@ -222,15 +222,15 @@ jobs:
             let msg;
 
             if (prCtxOutcome === 'failure') {
-              msg = '❌ Doc Quality Review 运行失败：无法获取 PR 上下文信息，请稍后重试。';
+              msg = '❌ Doc Quality Review failed: unable to fetch PR context, please retry later.';
             } else if (baseOk !== 'true') {
-              msg = '⏭️ Doc Quality Review 运行跳过：目标分支非 main，文档审查仅对 main 分支的 PR 执行。';
+              msg = '⏭️ Doc Quality Review skipped: target branch is not main, doc review only runs on PRs targeting main.';
             } else if (llmOutcome === 'failure') {
-              msg = '❌ Doc Quality Review 运行失败：LLM 凭证缺失或无效，请检查 secrets 配置。';
+              msg = '❌ Doc Quality Review failed: LLM credentials missing or invalid, please check secrets configuration.';
             } else if (reviewOutcome === 'skipped') {
-              msg = '❌ Doc Quality Review 运行失败：前置步骤异常导致审查未执行，请查看运行日志。';
+              msg = '❌ Doc Quality Review failed: a prerequisite step failed so the review did not run, please check the workflow logs.';
             } else if (reviewOutcome === 'failure') {
-              msg = '❌ Doc Quality Review 运行失败：审查 Action 执行出错，请查看运行日志。';
+              msg = '❌ Doc Quality Review failed: the review Action encountered an error, please check the workflow logs.';
             } else if (reviewOutcome === 'success') {
               let count = -1;
               if (commentsTotal !== undefined && commentsTotal !== '') {
@@ -250,17 +250,17 @@ jobs:
                 } catch (e) { /* keep -1 */ }
               }
               if (count < 0) {
-                msg = '✅ Doc Quality Review 运行成功，但无法统计问题数量。';
+                msg = '✅ Doc Quality Review succeeded, but the issue count could not be determined.';
               } else if (count === 0) {
-                msg = '✅ Doc Quality Review 运行成功，此次运行未发现有效问题。';
+                msg = '✅ Doc Quality Review succeeded, no valid issues were found in this run.';
               } else {
-                msg = `✅ Doc Quality Review 运行成功，此次运行发现 ${count} 个有效问题，具体见上方。`;
+                msg = `✅ Doc Quality Review succeeded, ${count} valid issue(s) found in this run — see details above.`;
               }
               if (ruleOutcome === 'failure') {
-                msg += '\n⚠️ 规则文件生成失败，本次审查使用默认规则。';
+                msg += '\n⚠️ Rule file generation failed; the review used default rules.';
               }
             } else {
-              msg = `❓ Doc Quality Review 运行状态未知（review: ${reviewOutcome || 'N/A'}）。`;
+              msg = `❓ Doc Quality Review finished in an unknown state (review: ${reviewOutcome || 'N/A'}).`;
             }
 
             await github.rest.issues.createComment({
